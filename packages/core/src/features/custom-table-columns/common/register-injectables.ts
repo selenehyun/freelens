@@ -10,6 +10,7 @@ import addCustomTableColumnInjectable from "./add-custom-table-column.injectable
 import customTableColumnsInjectable from "./custom-table-columns.injectable";
 import getRandomIdForCustomTableColumnInjectable from "./get-random-id-for-custom-table-column.injectable";
 import removeCustomTableColumnInjectable from "./remove-custom-table-column.injectable";
+import reorderCustomTableColumnsInjectable from "./reorder-custom-table-columns.injectable";
 import updateCustomTableColumnInjectable from "./update-custom-table-column.injectable";
 
 import type { DiContainerForInjection } from "@ogre-tools/injectable";
@@ -32,6 +33,11 @@ export function registerInjectables(di: DiContainerForInjection): void {
   }
   try {
     di.register(removeCustomTableColumnInjectable);
+  } catch (e) {
+    /* Ignore duplicate registration */
+  }
+  try {
+    di.register(reorderCustomTableColumnsInjectable);
   } catch (e) {
     /* Ignore duplicate registration */
   }

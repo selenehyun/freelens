@@ -145,6 +145,18 @@ exports[`preferences - hiding-of-empty-branches, given in preferences page > giv
                 </div>
                 <div
                   class="Tab flex gap-2 items-center"
+                  data-preference-tab-link-test="columns"
+                  role="tab"
+                  tabindex="0"
+                >
+                  <div
+                    class="label"
+                  >
+                    Columns
+                  </div>
+                </div>
+                <div
+                  class="Tab flex gap-2 items-center"
                   data-preference-tab-link-test="terminal"
                   role="tab"
                   tabindex="0"
@@ -931,6 +943,18 @@ exports[`preferences - hiding-of-empty-branches, given in preferences page > giv
                     class="label"
                   >
                     Editor
+                  </div>
+                </div>
+                <div
+                  class="Tab flex gap-2 items-center"
+                  data-preference-tab-link-test="columns"
+                  role="tab"
+                  tabindex="0"
+                >
+                  <div
+                    class="label"
+                  >
+                    Columns
                   </div>
                 </div>
                 <div
@@ -1749,6 +1773,18 @@ exports[`preferences - hiding-of-empty-branches, given in preferences page > giv
                     class="label"
                   >
                     Editor
+                  </div>
+                </div>
+                <div
+                  class="Tab flex gap-2 items-center"
+                  data-preference-tab-link-test="columns"
+                  role="tab"
+                  tabindex="0"
+                >
+                  <div
+                    class="label"
+                  >
+                    Columns
                   </div>
                 </div>
                 <div

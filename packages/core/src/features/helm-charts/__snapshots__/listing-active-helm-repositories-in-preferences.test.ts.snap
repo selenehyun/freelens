@@ -146,6 +146,18 @@ exports[`listing active helm repositories in preferences > when navigating to pr
                   </div>
                   <div
                     class="Tab flex gap-2 items-center"
+                    data-preference-tab-link-test="columns"
+                    role="tab"
+                    tabindex="0"
+                  >
+                    <div
+                      class="label"
+                    >
+                      Columns
+                    </div>
+                  </div>
+                  <div
+                    class="Tab flex gap-2 items-center"
                     data-preference-tab-link-test="terminal"
                     role="tab"
                     tabindex="0"
@@ -979,6 +991,18 @@ exports[`listing active helm repositories in preferences > when navigating to pr
                       class="label"
                     >
                       Editor
+                    </div>
+                  </div>
+                  <div
+                    class="Tab flex gap-2 items-center"
+                    data-preference-tab-link-test="columns"
+                    role="tab"
+                    tabindex="0"
+                  >
+                    <div
+                      class="label"
+                    >
+                      Columns
                     </div>
                   </div>
                   <div
@@ -1848,6 +1872,18 @@ exports[`listing active helm repositories in preferences > when navigating to pr
                   </div>
                   <div
                     class="Tab flex gap-2 items-center"
+                    data-preference-tab-link-test="columns"
+                    role="tab"
+                    tabindex="0"
+                  >
+                    <div
+                      class="label"
+                    >
+                      Columns
+                    </div>
+                  </div>
+                  <div
+                    class="Tab flex gap-2 items-center"
                     data-preference-tab-link-test="terminal"
                     role="tab"
                     tabindex="0"
@@ -2598,6 +2634,18 @@ exports[`listing active helm repositories in preferences > when navigating to pr
                       class="label"
                     >
                       Editor
+                    </div>
+                  </div>
+                  <div
+                    class="Tab flex gap-2 items-center"
+                    data-preference-tab-link-test="columns"
+                    role="tab"
+                    tabindex="0"
+                  >
+                    <div
+                      class="label"
+                    >
+                      Columns
                     </div>
                   </div>
                   <div
@@ -3438,6 +3486,18 @@ exports[`listing active helm repositories in preferences > when navigating to pr
                       class="label"
                     >
                       Editor
+                    </div>
+                  </div>
+                  <div
+                    class="Tab flex gap-2 items-center"
+                    data-preference-tab-link-test="columns"
+                    role="tab"
+                    tabindex="0"
+                  >
+                    <div
+                      class="label"
+                    >
+                      Columns
                     </div>
                   </div>
                   <div
@@ -4351,6 +4411,18 @@ exports[`listing active helm repositories in preferences > when navigating to pr
                   </div>
                   <div
                     class="Tab flex gap-2 items-center"
+                    data-preference-tab-link-test="columns"
+                    role="tab"
+                    tabindex="0"
+                  >
+                    <div
+                      class="label"
+                    >
+                      Columns
+                    </div>
+                  </div>
+                  <div
+                    class="Tab flex gap-2 items-center"
                     data-preference-tab-link-test="terminal"
                     role="tab"
                     tabindex="0"
@@ -5105,6 +5177,18 @@ exports[`listing active helm repositories in preferences > when navigating to pr
                   </div>
                   <div
                     class="Tab flex gap-2 items-center"
+                    data-preference-tab-link-test="columns"
+                    role="tab"
+                    tabindex="0"
+                  >
+                    <div
+                      class="label"
+                    >
+                      Columns
+                    </div>
+                  </div>
+                  <div
+                    class="Tab flex gap-2 items-center"
                     data-preference-tab-link-test="terminal"
                     role="tab"
                     tabindex="0"
@@ -5855,6 +5939,18 @@ exports[`listing active helm repositories in preferences > when navigating to pr
                       class="label"
                     >
                       Editor
+                    </div>
+                  </div>
+                  <div
+                    class="Tab flex gap-2 items-center"
+                    data-preference-tab-link-test="columns"
+                    role="tab"
+                    tabindex="0"
+                  >
+                    <div
+                      class="label"
+                    >
+                      Columns
                     </div>
                   </div>
                   <div

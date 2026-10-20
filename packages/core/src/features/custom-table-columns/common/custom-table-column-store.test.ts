@@ -11,12 +11,14 @@ import addCustomTableColumnInjectable from "./add-custom-table-column.injectable
 import { customTableColumnIdPrefix } from "./custom-table-column";
 import customTableColumnsInjectable from "./custom-table-columns.injectable";
 import removeCustomTableColumnInjectable from "./remove-custom-table-column.injectable";
+import reorderCustomTableColumnsInjectable from "./reorder-custom-table-columns.injectable";
 import updateCustomTableColumnInjectable from "./update-custom-table-column.injectable";
 
 import type { DiContainer } from "@ogre-tools/injectable";
 
 import type { AddCustomTableColumn } from "./add-custom-table-column.injectable";
 import type { RemoveCustomTableColumn } from "./remove-custom-table-column.injectable";
+import type { ReorderCustomTableColumns } from "./reorder-custom-table-columns.injectable";
 import type { UpdateCustomTableColumn } from "./update-custom-table-column.injectable";
 
 describe("custom table column store", () => {
@@ -24,6 +26,7 @@ describe("custom table column store", () => {
   let addColumn: AddCustomTableColumn;
   let updateColumn: UpdateCustomTableColumn;
   let removeColumn: RemoveCustomTableColumn;
+  let reorderColumns: ReorderCustomTableColumns;
   let columns: ReturnType<typeof customTableColumnsInjectable.instantiate>;
 
   const definition = {
@@ -45,6 +48,7 @@ describe("custom table column store", () => {
     addColumn = di.inject(addCustomTableColumnInjectable);
     updateColumn = di.inject(updateCustomTableColumnInjectable);
     removeColumn = di.inject(removeCustomTableColumnInjectable);
+    reorderColumns = di.inject(reorderCustomTableColumnsInjectable);
     columns = di.inject(customTableColumnsInjectable);
   });
 
@@ -96,6 +100,49 @@ describe("custom table column store", () => {
       updateColumn("not-a-column", { title: "Renamed" });
 
       expect(columns.get()[0].title).toBe(definition.title);
+    });
+  });
+
+  describe("reordering", () => {
+    const titles = () => columns.get().map((column) => column.title);
+
+    it("puts the given columns in the given order", () => {
+      const first = addColumn({ ...definition, title: "First" });
+      const second = addColumn({ ...definition, title: "Second" });
+
+      reorderColumns([second.id, first.id]);
+
+      expect(titles()).toEqual(["Second", "First"]);
+    });
+
+    it("leaves the columns it was not given where they are", () => {
+      const first = addColumn({ ...definition, title: "First" });
+
+      addColumn({ ...definition, kind: "Pod", title: "Untouched" });
+
+      const third = addColumn({ ...definition, title: "Third" });
+
+      reorderColumns([third.id, first.id]);
+
+      expect(titles()).toEqual(["Third", "Untouched", "First"]);
+    });
+
+    it("ignores an id it does not know", () => {
+      const first = addColumn({ ...definition, title: "First" });
+      const second = addColumn({ ...definition, title: "Second" });
+
+      reorderColumns([second.id, "not-a-column", first.id]);
+
+      expect(titles()).toEqual(["Second", "First"]);
+    });
+
+    it("does nothing when given nothing", () => {
+      addColumn({ ...definition, title: "First" });
+      addColumn({ ...definition, title: "Second" });
+
+      reorderColumns([]);
+
+      expect(titles()).toEqual(["First", "Second"]);
     });
   });
 
