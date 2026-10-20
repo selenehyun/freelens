@@ -3,6 +3,7 @@
  * Licensed under MIT License. See LICENSE in root directory for more information.
  */
 
+import { beforeEach, describe, expect, it } from "vitest";
 import "@testing-library/jest-dom/vitest";
 
 import { getRandomIdInjectionToken } from "@freelensapp/random";
@@ -59,11 +60,77 @@ describe("custom columns preferences", () => {
     });
   });
 
+  const fillInNewColumn = (fields: Record<string, string>) => {
+    for (const [testId, value] of Object.entries(fields)) {
+      fireEvent.change(result.getByTestId(testId), { target: { value } });
+    }
+  };
+
+  const newColumnFields = {
+    "new-custom-column-kind": "Pod",
+    "new-custom-column-api-version": "v1",
+    "new-custom-column-title": "Service account",
+    "new-custom-column-json-path": ".spec.serviceAccountName",
+  };
+
   describe("given no columns", () => {
     beforeEach(render);
 
     it("says where columns are added", () => {
       expect(result.getByTestId("no-custom-columns")).toBeInTheDocument();
+    });
+
+    it("offers to add one", () => {
+      expect(result.getByTestId("add-custom-column-form")).toBeInTheDocument();
+    });
+
+    it("cannot add one before it is described", () => {
+      expect(result.getByTestId("add-custom-column")).toBeDisabled();
+    });
+
+    describe("given a column is described", () => {
+      beforeEach(() => fillInNewColumn(newColumnFields));
+
+      it("adds it", () => {
+        fireEvent.click(result.getByTestId("add-custom-column"));
+
+        expect(storedColumns()).toEqual([
+          expect.objectContaining({
+            kind: "Pod",
+            apiVersion: "v1",
+            title: "Service account",
+            jsonPath: ".spec.serviceAccountName",
+          }),
+        ]);
+      });
+
+      it("places it at the end of its list, since this page cannot offer the columns to sit behind", () => {
+        fireEvent.click(result.getByTestId("add-custom-column"));
+
+        expect(storedColumns()[0].after).toBeUndefined();
+      });
+
+      it("empties the form afterwards, so the next one starts clean", () => {
+        fireEvent.click(result.getByTestId("add-custom-column"));
+
+        expect(result.getByTestId("new-custom-column-title")).toHaveValue("");
+      });
+    });
+
+    describe("given an expression that is not a path", () => {
+      beforeEach(() => fillInNewColumn({ ...newColumnFields, "new-custom-column-json-path": ".metadata[" }));
+
+      it("cannot be added", () => {
+        expect(result.getByTestId("add-custom-column")).toBeDisabled();
+      });
+    });
+
+    describe("given the resource is not named", () => {
+      beforeEach(() => fillInNewColumn({ ...newColumnFields, "new-custom-column-kind": "" }));
+
+      it("cannot be added", () => {
+        expect(result.getByTestId("add-custom-column")).toBeDisabled();
+      });
     });
   });
 

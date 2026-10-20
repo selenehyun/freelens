@@ -3,6 +3,7 @@
  * Licensed under MIT License. See LICENSE in root directory for more information.
  */
 
+import { Button } from "@freelensapp/button";
 import { Icon } from "@freelensapp/icon";
 import { isValidJSONPath } from "@freelensapp/utilities";
 import { withInjectables } from "@ogre-tools/injectable-react";
@@ -12,6 +13,7 @@ import openConfirmDialogInjectable from "../../../../../../renderer/components/c
 import { Input } from "../../../../../../renderer/components/input";
 import { inputValidator } from "../../../../../../renderer/components/input/input_validators";
 import { SubTitle } from "../../../../../../renderer/components/layout/sub-title";
+import addCustomTableColumnInjectable from "../../../../../custom-table-columns/common/add-custom-table-column.injectable";
 import customTableColumnsInjectable from "../../../../../custom-table-columns/common/custom-table-columns.injectable";
 import removeCustomTableColumnInjectable from "../../../../../custom-table-columns/common/remove-custom-table-column.injectable";
 import reorderCustomTableColumnsInjectable from "../../../../../custom-table-columns/common/reorder-custom-table-columns.injectable";
@@ -21,6 +23,7 @@ import styles from "./custom-columns.module.scss";
 import type { IComputedValue } from "mobx";
 
 import type { OpenConfirmDialog } from "../../../../../../renderer/components/confirm-dialog/open.injectable";
+import type { AddCustomTableColumn } from "../../../../../custom-table-columns/common/add-custom-table-column.injectable";
 import type { CustomTableColumn } from "../../../../../custom-table-columns/common/custom-table-column";
 import type { RemoveCustomTableColumn } from "../../../../../custom-table-columns/common/remove-custom-table-column.injectable";
 import type { ReorderCustomTableColumns } from "../../../../../custom-table-columns/common/reorder-custom-table-columns.injectable";
@@ -33,6 +36,7 @@ const jsonPathValidator = inputValidator({
 
 interface Dependencies {
   columns: IComputedValue<CustomTableColumn[]>;
+  addColumn: AddCustomTableColumn;
   updateColumn: UpdateCustomTableColumn;
   removeColumn: RemoveCustomTableColumn;
   reorderColumns: ReorderCustomTableColumns;
@@ -143,8 +147,68 @@ const CustomColumnRow = ({
   );
 };
 
+const AddCustomColumn = ({ onAdd }: { onAdd: AddCustomTableColumn }) => {
+  const [kind, setKind] = useState("");
+  const [apiVersion, setApiVersion] = useState("");
+  const [title, setTitle] = useState("");
+  const [jsonPath, setJsonPath] = useState("");
+
+  const canAdd =
+    kind.trim().length > 0 &&
+    apiVersion.trim().length > 0 &&
+    title.trim().length > 0 &&
+    jsonPath.trim().length > 0 &&
+    isValidJSONPath(jsonPath.trim());
+
+  const add = () => {
+    if (!canAdd) {
+      return;
+    }
+
+    onAdd({
+      kind: kind.trim(),
+      apiVersion: apiVersion.trim(),
+      title: title.trim(),
+      jsonPath: jsonPath.trim(),
+    });
+
+    setKind("");
+    setApiVersion("");
+    setTitle("");
+    setJsonPath("");
+  };
+
+  return (
+    <div className={styles.add} data-testid="add-custom-column-form">
+      <div className={styles.addFields}>
+        <Input placeholder="Kind, e.g. Pod" value={kind} data-testid="new-custom-column-kind" onChange={setKind} />
+        <Input
+          placeholder="API version, e.g. v1"
+          value={apiVersion}
+          data-testid="new-custom-column-api-version"
+          onChange={setApiVersion}
+        />
+        <Input
+          placeholder="Name, e.g. Instance type"
+          value={title}
+          data-testid="new-custom-column-title"
+          onChange={setTitle}
+        />
+        <Input
+          placeholder="JSONPath, e.g. .spec.nodeName"
+          value={jsonPath}
+          validators={jsonPathValidator}
+          data-testid="new-custom-column-json-path"
+          onChange={setJsonPath}
+        />
+      </div>
+      <Button primary label="Add" disabled={!canAdd} data-testid="add-custom-column" onClick={add} />
+    </div>
+  );
+};
+
 const NonInjectedCustomColumns = observer(
-  ({ columns, updateColumn, removeColumn, reorderColumns, openConfirmDialog }: Dependencies) => {
+  ({ columns, addColumn, updateColumn, removeColumn, reorderColumns, openConfirmDialog }: Dependencies) => {
     const all = columns.get();
 
     if (all.length === 0) {
@@ -152,9 +216,10 @@ const NonInjectedCustomColumns = observer(
         <section>
           <SubTitle title="Custom columns" />
           <div className={styles.empty} data-testid="no-custom-columns">
-            You have not defined any columns yet. Add one from the column menu of a resource list, where the value of an
-            expression can be previewed against the items in front of you.
+            You have not defined any columns yet. Add one below, or from the column menu of a resource list, where the
+            value of an expression can be previewed against the items in front of you.
           </div>
+          <AddCustomColumn onAdd={addColumn} />
         </section>
       );
     }
@@ -193,9 +258,11 @@ const NonInjectedCustomColumns = observer(
       <section>
         <SubTitle title="Custom columns" />
         <p className={styles.empty}>
-          Columns are added from the column menu of a resource list, where their value can be previewed. Here they can
-          be renamed, corrected, reordered and removed.
+          A column added from the column menu of a resource list can be previewed against the items in front of you,
+          which this page cannot do. One added here is placed at the end of its list.
         </p>
+
+        <AddCustomColumn onAdd={addColumn} />
 
         {[...groups].map(([key, group]) => (
           <div className={styles.group} key={key}>
@@ -224,6 +291,7 @@ const NonInjectedCustomColumns = observer(
 export const CustomColumns = withInjectables<Dependencies>(NonInjectedCustomColumns, {
   getProps: (di) => ({
     columns: di.inject(customTableColumnsInjectable),
+    addColumn: di.inject(addCustomTableColumnInjectable),
     updateColumn: di.inject(updateCustomTableColumnInjectable),
     removeColumn: di.inject(removeCustomTableColumnInjectable),
     reorderColumns: di.inject(reorderCustomTableColumnsInjectable),

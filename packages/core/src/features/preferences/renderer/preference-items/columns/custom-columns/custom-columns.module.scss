@@ -50,3 +50,21 @@
 .empty {
   color: var(--textColorSecondary);
 }
+
+.add {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--padding);
+  padding: var(--padding);
+  margin-bottom: calc(var(--padding) * 3);
+  border: 1px solid var(--borderFaintColor);
+  border-radius: var(--border-radius);
+}
+
+.addFields {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--padding);
+}
