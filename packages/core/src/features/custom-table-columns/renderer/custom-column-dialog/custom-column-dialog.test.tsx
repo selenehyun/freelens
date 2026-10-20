@@ -232,10 +232,26 @@ describe("custom column dialog", () => {
       expect(result.getByTestId("custom-column-list")).toHaveTextContent("Instance");
     });
 
-    it("removes it when asked", () => {
+    it("asks before removing it", () => {
       fireEvent.click(result.getByTestId("remove-custom-column-custom-column:some-id-1"));
 
+      expect(di.inject(customTableColumnsInjectable).get()).toHaveLength(1);
+      expect(result.getByTestId("confirm-remove-custom-column-custom-column:some-id-1")).toBeInTheDocument();
+    });
+
+    it("removes it once that is confirmed", () => {
+      fireEvent.click(result.getByTestId("remove-custom-column-custom-column:some-id-1"));
+      fireEvent.click(result.getByTestId("confirm-remove-custom-column-custom-column:some-id-1"));
+
       expect(di.inject(customTableColumnsInjectable).get()).toEqual([]);
+    });
+
+    it("keeps it when the question is dismissed", () => {
+      fireEvent.click(result.getByTestId("remove-custom-column-custom-column:some-id-1"));
+      fireEvent.click(result.getByTestId("cancel-remove-custom-column-custom-column:some-id-1"));
+
+      expect(di.inject(customTableColumnsInjectable).get()).toHaveLength(1);
+      expect(result.queryByTestId("confirm-remove-custom-column-custom-column:some-id-1")).not.toBeInTheDocument();
     });
 
     it("edits it in place rather than adding another", async () => {

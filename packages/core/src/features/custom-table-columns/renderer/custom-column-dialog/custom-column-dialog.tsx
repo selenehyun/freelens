@@ -81,6 +81,12 @@ class NonInjectedCustomColumnDialog extends React.Component<Dependencies> {
    */
   readonly expandedRows = observable.set<string>();
 
+  /**
+   * The column whose removal has been asked for but not yet confirmed. A nested confirmation
+   * dialog would be at the same stacking level as this one, so the question is asked in place.
+   */
+  @observable accessor pendingRemovalId: string | undefined;
+
   constructor(props: Dependencies) {
     super(props);
     autoBindReact(this);
@@ -120,6 +126,7 @@ class NonInjectedCustomColumnDialog extends React.Component<Dependencies> {
     this.jsonPath = "";
     this.after = atTheEnd;
     this.expandedRows.clear();
+    this.pendingRemovalId = undefined;
   }
 
   @action
@@ -214,8 +221,14 @@ class NonInjectedCustomColumnDialog extends React.Component<Dependencies> {
   }
 
   @action
+  askToRemove(column: CustomTableColumn) {
+    this.pendingRemovalId = column.id;
+  }
+
+  @action
   remove(column: CustomTableColumn) {
     this.props.removeColumn(column.id);
+    this.pendingRemovalId = undefined;
 
     if (this.editingId === column.id) {
       this.reset();
@@ -291,24 +304,46 @@ class NonInjectedCustomColumnDialog extends React.Component<Dependencies> {
                   {column.jsonPath}
                 </span>
               </div>
-              <div className="flex gap-2 items-center">
-                <Icon
-                  material="edit"
-                  small
-                  interactive
-                  tooltip="Edit"
-                  data-testid={`edit-custom-column-${column.id}`}
-                  onClick={() => this.edit(column)}
-                />
-                <Icon
-                  material="delete"
-                  small
-                  interactive
-                  tooltip="Remove"
-                  data-testid={`remove-custom-column-${column.id}`}
-                  onClick={() => this.remove(column)}
-                />
-              </div>
+              {this.pendingRemovalId === column.id ? (
+                <div className="flex gap-2 items-center">
+                  <span className={styles.existingPath}>Remove?</span>
+                  <Icon
+                    material="check"
+                    small
+                    interactive
+                    tooltip="Remove it"
+                    data-testid={`confirm-remove-custom-column-${column.id}`}
+                    onClick={() => this.remove(column)}
+                  />
+                  <Icon
+                    material="close"
+                    small
+                    interactive
+                    tooltip="Keep it"
+                    data-testid={`cancel-remove-custom-column-${column.id}`}
+                    onClick={() => (this.pendingRemovalId = undefined)}
+                  />
+                </div>
+              ) : (
+                <div className="flex gap-2 items-center">
+                  <Icon
+                    material="edit"
+                    small
+                    interactive
+                    tooltip="Edit"
+                    data-testid={`edit-custom-column-${column.id}`}
+                    onClick={() => this.edit(column)}
+                  />
+                  <Icon
+                    material="delete"
+                    small
+                    interactive
+                    tooltip="Remove"
+                    data-testid={`remove-custom-column-${column.id}`}
+                    onClick={() => this.askToRemove(column)}
+                  />
+                </div>
+              )}
             </div>
           ))}
         </div>
